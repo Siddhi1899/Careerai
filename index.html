@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060B14">
+<title>InterviewAI — Resume Based Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060B14;--bg2:#0A1120;--p:#0F1929;--p2:#141F30;--p3:#1A2840;
+  --blue:#1565C0;--blue2:#2979FF;--cyan:#00E5C3;--gold:#FFB300;
+  --green:#00C853;--red:#FF1744;--purple:#7C4DFF;
+  --t:#ECF4FF;--t2:#6B8BAD;--t3:#2E4A6A;
+  --b:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.12);
+  --r:12px;--rl:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;color:var(--t);background:var(--bg);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+
+/* SETUP */
+.setup{position:fixed;inset:0;background:rgba(6,11,20,.97);z-index:999;overflow-y:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center;padding-top:20px}
+.sc{background:var(--p2);border:1px solid var(--b2);border-radius:var(--rl);padding:22px 18px;max-width:400px;width:100%}
+.s-logo{font-family:'Syne',sans-serif;font-weight:900;font-size:20px;background:linear-gradient(135deg,var(--blue2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.s-free{display:inline-block;background:rgba(0,229,195,.12);color:var(--cyan);border:1px solid rgba(0,229,195,.25);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:500;margin-bottom:10px}
+.s-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:5px}
+.s-sub{font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:14px}
+.s-steps{display:grid;gap:8px;margin-bottom:14px}
+.ss{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:var(--t2)}
+.ss-n{width:20px;height:20px;border-radius:50%;background:var(--blue2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px}
+.ss a{color:var(--cyan);text-decoration:none}
+.s-inp{width:100%;background:var(--p3);border:1px solid var(--b2);border-radius:9px;padding:11px 13px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:9px;-webkit-appearance:none}
+.s-inp:focus{border-color:var(--cyan)}
+.s-inp::placeholder{color:var(--t3)}
+.s-btn{width:100%;padding:13px;border-radius:9px;background:var(--blue2);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;cursor:pointer}
+.s-skip{text-align:center;font-size:11px;color:var(--t3);margin-top:8px;cursor:pointer}
+.s-skip span{color:var(--cyan)}
+
+/* HEADER */
+.hdr{background:var(--bg2);border-bottom:1px solid var(--b2);padding:0 14px;display:flex;align-items:center;justify-content:space-between;height:52px;flex-shrink:0}
+.hdr-brand{font-family:'Syne',sans-serif;font-weight:900;font-size:15px;background:linear-gradient(135deg,var(--blue2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-r{display:flex;gap:7px;align-items:center}
+.hbadge{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:500}
+.hb1{background:var(--p3);border:1px solid var(--b2);color:var(--cyan)}
+.hb2{background:var(--p3);border:1px solid var(--b);color:var(--t3);cursor:pointer;font-size:10px}
+
+/* BOTTOM TABS */
+.btabs{display:flex;background:var(--bg2);border-top:1px solid var(--b2);flex-shrink:0}
+.bt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;cursor:pointer;font-size:10px;color:var(--t3);gap:3px;border-top:2px solid transparent;transition:color .15s}
+.bt svg{width:19px;height:19px;fill:currentColor}
+.bt.on{color:var(--cyan);border-top-color:var(--cyan)}
+
+/* SCREENS */
+.main{flex:1;overflow:hidden;position:relative}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:14px;display:none;flex-direction:column;gap:12px}
+.scr::-webkit-scrollbar{display:none}
+.scr.on{display:flex}
+
+/* ── RESUME SCREEN (HOME) ── */
+.hero{background:linear-gradient(135deg,rgba(21,101,192,.2),rgba(0,229,195,.08));border:1px solid rgba(0,229,195,.2);border-radius:var(--rl);padding:18px}
+.hero-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:900;line-height:1.3;margin-bottom:6px}
+.hero-sub{font-size:13px;color:var(--t2);line-height:1.6}
+.res-area{width:100%;background:var(--p3);border:1px solid var(--b2);border-radius:var(--r);padding:12px 13px;color:var(--t);font-family:'DM Sans',sans-serif;font-size:13px;min-height:130px;outline:none;resize:none;-webkit-appearance:none;line-height:1.6}
+.res-area:focus{border-color:var(--cyan)}
+.res-area::placeholder{color:var(--t3)}
+.sec-lbl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:5px}
+.pill-row{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex-shrink:0}
+.pill-row::-webkit-scrollbar{display:none}
+.pill{padding:6px 13px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;border:1px solid var(--b);color:var(--t2);background:var(--p2);transition:all .15s;flex-shrink:0}
+.pill.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pill-sm{padding:5px 11px;font-size:11px}
+.pill-sm.on{background:var(--p3);color:var(--cyan);border-color:var(--cyan)}
+.gen-btn{width:100%;padding:14px;border-radius:var(--r);background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;cursor:pointer;margin-top:8px}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed}
+.stat-msg{padding:10px 12px;border-radius:var(--r);font-size:12px;margin-top:6px;display:none;line-height:1.55}
+.stat-msg.on{display:block}
+
+/* Generated Q cards */
+.gq-item{background:var(--p);border:0.5px solid var(--b);border-radius:var(--r);overflow:hidden;margin-bottom:7px}
+.gq-hd{padding:12px 13px;cursor:pointer;display:flex;align-items:flex-start;gap:9px}
+.gq-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;background:rgba(0,229,195,.12);color:var(--cyan)}
+.gq-q{font-size:13px;font-weight:500;color:var(--t);flex:1;line-height:1.5}
+.gq-chev{color:var(--t3);font-size:11px;flex-shrink:0;margin-top:2px;transition:transform .2s}
+.gq-chev.open{transform:rotate(180deg)}
+.gq-body{display:none;padding:0 13px 13px}
+.gq-body.open{display:block}
+.gq-a-lbl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:9px 0 5px}
+.gq-a-txt{font-size:13px;color:var(--t);line-height:1.75}
+.gq-star{margin-top:8px;padding:9px 11px;background:rgba(0,229,195,.05);border-left:2px solid var(--cyan);border-radius:0 8px 8px 0}
+.gq-star-lbl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:3px}
+.gq-star-txt{font-size:12px;color:var(--t2);font-style:italic;line-height:1.55}
+.gq-tip{margin-top:7px;padding:7px 10px;background:rgba(255,179,0,.08);border-radius:7px;font-size:11px;color:var(--gold);line-height:1.5}
+.gq-prac{margin-top:9px;width:100%;padding:9px;border-radius:var(--r);font-size:12px;font-weight:500;cursor:pointer;background:var(--p3);color:var(--cyan);border:0.5px solid rgba(0,229,195,.2);font-family:'DM Sans',sans-serif}
+
+/* ── VOICE SCREEN ── */
+.q-card{background:var(--p2);border:1px solid var(--b2);border-radius:var(--rl);padding:16px 17px;text-align:center}
+.q-meta{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:7px;flex-wrap:wrap}
+.q-tag{padding:3px 9px;border-radius:99px;font-size:10px;font-weight:600}
+.q-text{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;line-height:1.55;color:var(--t)}
+.q-num{font-size:11px;color:var(--t3);margin-top:5px}
+
+.ans-box{background:var(--p3);border:1px solid rgba(0,229,195,.18);border-radius:var(--rl);padding:13px 15px;display:none}
+.ans-box.show{display:block}
+.ans-lbl{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.ans-txt{font-size:13px;color:var(--t);line-height:1.75}
+.star-b{margin-top:9px;padding:9px 11px;background:rgba(0,229,195,.05);border-left:2px solid var(--cyan);border-radius:0 8px 8px 0}
+.tip-b{margin-top:7px;padding:7px 10px;background:rgba(255,179,0,.08);border-radius:7px;font-size:11px;color:var(--gold)}
+
+/* Voice UI */
+.vc{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0}
+.rw{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center}
+.vr{position:absolute;border-radius:50%;border:1.5px solid rgba(0,229,195,.08)}
+.vra{width:120px;height:120px}.vrb{width:95px;height:95px;border-color:rgba(0,229,195,.14)}.vrc{width:70px;height:70px;border-color:rgba(0,229,195,.22)}
+@keyframes rp{0%,100%{transform:scale(1);opacity:.12}50%{transform:scale(1.14);opacity:1}}
+.vr.p{animation:rp 1.6s ease-in-out infinite}
+.vra.p{animation-delay:0s}.vrb.p{animation-delay:.22s}.vrc.p{animation-delay:.44s}
+.mic{width:62px;height:62px;border-radius:50%;border:2px solid var(--b2);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;background:var(--p3);transition:all .2s}
+.mic.ls{background:rgba(0,229,195,.1);border-color:var(--cyan)}
+.mic.sp{background:rgba(41,121,255,.14);border-color:var(--blue2)}
+.mic svg{width:24px;height:24px;fill:var(--t2);transition:fill .2s}
+.mic.ls svg{fill:var(--cyan)}.mic.sp svg{fill:var(--blue2)}
+.wave{display:flex;gap:3px;align-items:center;height:22px}
+.wb{width:3px;border-radius:99px}
+.wb.off{background:var(--p3);height:5px}
+.wb.on{background:var(--cyan)}
+.wb.spk{background:var(--blue2)}
+@keyframes wba{0%,100%{transform:scaleY(1)}50%{transform:scaleY(2.5)}}
+.wb.on,.wb.spk{animation:wba .42s ease-in-out infinite}
+.wb:nth-child(1){animation-delay:0s}.wb:nth-child(2){animation-delay:.08s}.wb:nth-child(3){animation-delay:.16s}.wb:nth-child(4){animation-delay:.08s}.wb:nth-child(5){animation-delay:0s}
+.stlbl{font-size:13px;font-weight:500;color:var(--t2);text-align:center;padding:0 8px}
+.stlbl.l{color:var(--cyan)}.stlbl.s{color:var(--blue2)}.stlbl.g{color:var(--gold)}
+
+.t-lbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.t-box{background:var(--p3);border:1px solid var(--b);border-radius:var(--r);padding:12px 13px;min-height:50px;font-size:13px;color:var(--t2);line-height:1.6}
+.t-box.filled{color:var(--t);border-color:var(--b2)}
+
+.btn3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.btn2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.gb{padding:11px 5px;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--b2);background:var(--p2);color:var(--t2);transition:all .15s;text-align:center;-webkit-appearance:none}
+.gb:hover,.gb:active{background:var(--p3);color:var(--t)}
+.gb.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.gb.ans{background:rgba(0,229,195,.09);color:var(--cyan);border-color:rgba(0,229,195,.22)}
+.gb.sub{background:rgba(0,200,83,.09);color:var(--green);border-color:rgba(0,200,83,.25)}
+.gb.red{background:rgba(255,23,68,.06);color:var(--red);border-color:rgba(255,23,68,.18)}
+.gb:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+
+/* Eval */
+.eval{background:var(--p2);border:1px solid var(--b2);border-radius:var(--rl);padding:14px;display:none}
+.eval.show{display:block}
+.eval-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ec{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:900;font-size:17px;flex-shrink:0}
+.et{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.es2{font-size:11px;color:var(--t3)}
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.si{background:var(--p3);border-radius:9px;padding:8px 5px;text-align:center}
+.si-l{font-size:10px;color:var(--t3);margin-bottom:1px}
+.si-v{font-family:'Syne',sans-serif;font-size:15px;font-weight:800}
+.etr{height:4px;background:var(--p3);border-radius:99px;overflow:hidden;margin-bottom:9px}
+.ef{height:100%;border-radius:99px;transition:width 1s}
+.esec{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:8px 0 4px}
+.egood{font-size:12px;color:var(--green);margin-bottom:3px}
+.ebad{font-size:12px;color:var(--red);margin-bottom:3px}
+.epro{font-size:12px;color:var(--cyan);line-height:1.65;font-style:italic;padding:9px 11px;background:rgba(0,229,195,.05);border-left:2px solid var(--cyan);border-radius:0 8px 8px 0;margin-top:4px}
+.ea{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.eab{padding:10px;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.ea-next{background:var(--blue);color:#fff}
+.ea-spk{background:var(--p3);color:var(--cyan);border:1px solid rgba(0,229,195,.2)}
+
+/* ── Q&A BANK ── */
+.qa-item{background:var(--p);border:0.5px solid var(--b);border-radius:var(--r);overflow:hidden;margin-bottom:7px}
+.qa-hd{padding:12px 13px;cursor:pointer;display:flex;align-items:flex-start;gap:9px}
+.qa-badge{padding:2px 8px;border-radius:99px;font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;white-space:nowrap}
+.qa-qt{font-size:13px;font-weight:500;color:var(--t);flex:1;line-height:1.5}
+.qa-ch{color:var(--t3);font-size:11px;flex-shrink:0;margin-top:3px;transition:transform .2s}
+.qa-ch.open{transform:rotate(180deg)}
+.qa-bd{display:none;padding:0 13px 13px}
+.qa-bd.open{display:block}
+.qa-al{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:9px 0 5px}
+.qa-at{font-size:13px;color:var(--t);line-height:1.75}
+.qa-pr{margin-top:9px;width:100%;padding:9px;border-radius:var(--r);font-size:12px;font-weight:500;cursor:pointer;background:var(--p3);color:var(--cyan);border:0.5px solid rgba(0,229,195,.2);font-family:'DM Sans',sans-serif}
+
+/* History */
+.hist{display:flex;gap:5px;padding:6px 12px;background:var(--bg2);border-top:1px solid var(--b);overflow-x:auto;flex-shrink:0;align-items:center;min-height:36px}
+.hist::-webkit-scrollbar{display:none}
+.hl{font-size:10px;color:var(--t3);flex-shrink:0}
+.hchip{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500;flex-shrink:0}
+
+/* Company screen */
+.co-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.co-card{background:var(--p3);border:1px solid var(--b);border-radius:var(--r);padding:12px 10px;text-align:center;cursor:pointer;transition:all .15s}
+.co-card:active{background:var(--p2)}
+.co-card.on{border-color:var(--cyan);background:rgba(0,229,195,.05)}
+.co-n{font-size:13px;font-weight:500;color:var(--t)}
+.co-t{font-size:10px;color:var(--t3);margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- SETUP OVERLAY -->
+<div class="setup" id="setup">
+  <div class="sc">
+    <div class="s-logo">InterviewAI</div>
+    <div class="s-free">100% FREE — Google Gemini</div>
+    <div class="s-title">Get Your Free API Key</div>
+    <div class="s-sub">Uses Google Gemini — free forever. 1,500 requests/day. Only needs your Google account. No credit card.</div>
+    <div class="s-steps">
+      <div class="ss"><div class="ss-n">1</div><span>Open <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a> in browser</span></div>
+      <div class="ss"><div class="ss-n">2</div><span>Tap <strong style="color:var(--t)">Create API Key</strong> — sign in with Google</span></div>
+      <div class="ss"><div class="ss-n">3</div><span>Copy the key starting with <code style="color:var(--cyan);font-size:11px">AIza...</code></span></div>
+      <div class="ss"><div class="ss-n">4</div><span>Paste below and activate — <strong style="color:var(--green)">completely free forever</strong></span></div>
+    </div>
+    <input class="s-inp" id="keyInp" type="password" placeholder="AIzaSy..." autocomplete="off"/>
+    <button class="s-btn" onclick="activate()">Activate Free Coach</button>
+    <div class="s-skip">Key saved only on your phone. Never shared. <span onclick="skip()">Skip for now →</span></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-brand">InterviewAI</div>
+  <div class="hdr-r">
+    <div class="hbadge hb1" id="scoreDisp">Score —</div>
+    <div class="hbadge hb2" onclick="resetKey()">⚙ Key</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── SCREEN 1: RESUME / HOME ── -->
+  <div class="scr on" id="scr-resume">
+
+    <div class="hero">
+      <div class="hero-title">Paste any resume.<br>Get custom questions.</div>
+      <div class="hero-sub">AI reads the resume and generates interview questions with ideal answers — specific to that person's exact experience, skills, and target role.</div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">Paste resume here</div>
+      <textarea class="res-area" id="resumeInput" placeholder="Paste the full resume text here...
+
+Example:
+Roshan, Program Manager, 6+ years
+NOC Operations, BSS/NSS, HPSM, MTX
+Skills: Excel, UNIX, ChatGPT, Python learning
+Projects: MTX Smart Desk, CloudCatch platform...
+Target: IT Ops Manager, WFH, 15-18 LPA Pune"></textarea>
+    </div>
+
+    <div>
+      <div class="sec-lbl">Target company type</div>
+      <div class="pill-row" id="coRow">
+        <div class="pill on" onclick="setV('co','indian',this)">TCS / Infosys</div>
+        <div class="pill" onclick="setV('co','mnc',this)">MNC / IBM</div>
+        <div class="pill" onclick="setV('co','product',this)">Product Co.</div>
+        <div class="pill" onclick="setV('co','startup',this)">Startup</div>
+        <div class="pill" onclick="setV('co','us',this)">US Client</div>
+        <div class="pill" onclick="setV('co','telecom',this)">Telecom</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">Target role</div>
+      <div class="pill-row" id="roleRow">
+        <div class="pill on" onclick="setV('role','auto',this)">Auto detect</div>
+        <div class="pill" onclick="setV('role','pm',this)">Program Mgr</div>
+        <div class="pill" onclick="setV('role','ops',this)">IT Ops</div>
+        <div class="pill" onclick="setV('role','dev',this)">Software Dev</div>
+        <div class="pill" onclick="setV('role','data',this)">Data Analyst</div>
+        <div class="pill" onclick="setV('role','ai',this)">AI Engineer</div>
+        <div class="pill" onclick="setV('role','noc',this)">NOC Lead</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">Number of questions</div>
+      <div class="pill-row" id="qnumRow">
+        <div class="pill on" onclick="setV('qnum','10',this)">10 questions</div>
+        <div class="pill" onclick="setV('qnum','15',this)">15 questions</div>
+        <div class="pill" onclick="setV('qnum','20',this)">20 questions</div>
+      </div>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generateFromResume()">Generate Interview Questions from Resume</button>
+    <div class="stat-msg" id="genStat"></div>
+    <div id="genResults"></div>
+
+  </div>
+
+  <!-- ── SCREEN 2: VOICE PRACTICE ── -->
+  <div class="scr" id="scr-voice">
+
+    <div>
+      <div class="sec-lbl">Round</div>
+      <div class="pill-row" id="roundRow">
+        <div class="pill pill-sm on" onclick="setRound('hr',this)">HR</div>
+        <div class="pill pill-sm" onclick="setRound('tech',this)">Technical</div>
+        <div class="pill pill-sm" onclick="setRound('pm',this)">Program Mgr</div>
+        <div class="pill pill-sm" onclick="setRound('mgr',this)">Manager</div>
+        <div class="pill pill-sm" onclick="setRound('scenario',this)">Scenario</div>
+        <div class="pill pill-sm" onclick="setRound('ai',this)">AI/Auto</div>
+        <div class="pill pill-sm" onclick="setRound('salary',this)">Salary</div>
+        <div class="pill pill-sm" onclick="setRound('custom',this)" id="customPill" style="display:none">My Resume</div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-tag" id="qTagR" style="background:rgba(41,121,255,.18);color:var(--blue2)">HR</span>
+        <span class="q-tag" id="qTagC" style="background:rgba(0,229,195,.1);color:var(--cyan)">General</span>
+        <span class="q-tag" id="qTagCustom" style="display:none;background:rgba(124,77,255,.15);color:var(--purple)">From Your Resume</span>
+      </div>
+      <div class="q-text" id="qTxt">Tap "Get Question" and the coach will speak the question to you.</div>
+      <div class="q-num" id="qNum"></div>
+    </div>
+
+    <div class="ans-box" id="ansBox">
+      <div class="ans-lbl">Ideal Answer — Study This</div>
+      <div class="ans-txt" id="ansTxt"></div>
+      <div class="star-b" id="starB" style="display:none">
+        <div style="font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:3px">STAR Method</div>
+        <div style="font-size:12px;color:var(--t2);font-style:italic;line-height:1.55" id="starTxt"></div>
+      </div>
+      <div class="tip-b" id="tipB" style="display:none"></div>
+    </div>
+
+    <div class="vc">
+      <div class="rw">
+        <div class="vr vra" id="vra"></div>
+        <div class="vr vrb" id="vrb"></div>
+        <div class="vr vrc" id="vrc"></div>
+        <button class="mic" id="micBtn" onclick="toggleMic()">
+          <svg id="micSvg" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1 1.93c-3.94-.49-7-3.85-7-7.93H2c0 4.97 3.75 9.07 8.5 9.9V21h3v-3.07c4.75-.83 8.5-4.93 8.5-9.9h-2c0 4.08-3.06 7.44-7 7.93V16h-1v-.07z"/></svg>
+        </button>
+      </div>
+      <div class="wave">
+        <div class="wb off" id="w1"></div><div class="wb off" id="w2"></div><div class="wb off" id="w3"></div><div class="wb off" id="w4"></div><div class="wb off" id="w5"></div>
+      </div>
+      <div class="stlbl" id="stLbl">Get a question first — then tap mic to answer</div>
+    </div>
+
+    <div>
+      <div class="t-lbl">Your spoken answer</div>
+      <div class="t-box" id="tBox">Your words appear here as you speak...</div>
+    </div>
+
+    <div class="btn3">
+      <button class="gb pri" onclick="getQ()">▶ Get Q</button>
+      <button class="gb ans" id="ansBtn" onclick="toggleAns()">👁 Answer</button>
+      <button class="gb" onclick="speakQ()">🔊 Repeat</button>
+    </div>
+    <div class="btn2">
+      <button class="gb sub" id="subBtn" onclick="submitAns()" disabled>✓ Submit Answer</button>
+      <button class="gb red" id="redoBtn" onclick="redoAns()" disabled>↺ Redo</button>
+    </div>
+
+    <div class="eval" id="evalCard">
+      <div class="eval-top">
+        <div class="ec" id="evalC">—</div>
+        <div><div class="et">Evaluation</div><div class="es2" id="evalSub">—</div></div>
+      </div>
+      <div class="srow">
+        <div class="si"><div class="si-l">Content</div><div class="si-v" id="siC">—</div></div>
+        <div class="si"><div class="si-l">Structure</div><div class="si-v" id="siS">—</div></div>
+        <div class="si"><div class="si-l">Clarity</div><div class="si-v" id="siCl">—</div></div>
+      </div>
+      <div class="etr"><div class="ef" id="eFill"></div></div>
+      <div class="esec">What worked</div><div id="eGoods"></div>
+      <div class="esec">Fix this</div><div id="eBads"></div>
+      <div class="esec">Professional version</div>
+      <div class="epro" id="ePro"></div>
+      <div class="ea">
+        <button class="eab ea-next" onclick="getQ()">Next Question ▶</button>
+        <button class="eab ea-spk" onclick="speakPro()">🔊 Hear pro version</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── SCREEN 3: Q&A BANK ── -->
+  <div class="scr" id="scr-bank">
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:3px">Q&A Bank</div>
+      <div style="font-size:12px;color:var(--t3)" id="bankSub">Built-in questions with ideal answers</div>
+    </div>
+    <div class="pill-row" id="bankFilters">
+      <div class="pill pill-sm on" onclick="filterBank('all',this)">All</div>
+      <div class="pill pill-sm" onclick="filterBank('hr',this)">HR</div>
+      <div class="pill pill-sm" onclick="filterBank('tech',this)">Technical</div>
+      <div class="pill pill-sm" onclick="filterBank('pm',this)">PM</div>
+      <div class="pill pill-sm" onclick="filterBank('mgr',this)">Manager</div>
+      <div class="pill pill-sm" onclick="filterBank('scenario',this)">Scenario</div>
+      <div class="pill pill-sm" onclick="filterBank('client',this)">Client</div>
+      <div class="pill pill-sm" onclick="filterBank('ai',this)">AI</div>
+      <div class="pill pill-sm" onclick="filterBank('custom',this)" id="customFilter" style="display:none">My Resume</div>
+    </div>
+    <div id="bankList"></div>
+  </div>
+
+  <!-- ── SCREEN 4: COMPANY MODE ── -->
+  <div class="scr" id="scr-company">
+    <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:3px">Company Prep</div>
+    <div style="font-size:12px;color:var(--t3);margin-bottom:10px">Each company interviews differently. Tap to see their style and questions.</div>
+    <div class="co-grid">
+      <div class="co-card" onclick="loadCo('TCS',this)"><div class="co-n">TCS</div><div class="co-t">STAR · Process</div></div>
+      <div class="co-card" onclick="loadCo('Infosys',this)"><div class="co-n">Infosys</div><div class="co-t">CLIFE values</div></div>
+      <div class="co-card" onclick="loadCo('Wipro',this)"><div class="co-n">Wipro</div><div class="co-t">Values-based</div></div>
+      <div class="co-card" onclick="loadCo('HCL',this)"><div class="co-n">HCL</div><div class="co-t">Technical deep</div></div>
+      <div class="co-card" onclick="loadCo('IBM',this)"><div class="co-n">IBM</div><div class="co-t">Innovation focus</div></div>
+      <div class="co-card" onclick="loadCo('Accenture',this)"><div class="co-n">Accenture</div><div class="co-t">Digital transform</div></div>
+      <div class="co-card" onclick="loadCo('Tech Mahindra',this)"><div class="co-n">Tech Mahindra</div><div class="co-t">Telecom · Ops</div></div>
+      <div class="co-card" onclick="loadCo('Amazon',this)"><div class="co-n">Amazon</div><div class="co-t">Leadership Princ.</div></div>
+    </div>
+    <div id="coRes" style="margin-top:10px"></div>
+  </div>
+
+</div>
+
+<!-- HISTORY BAR -->
+<div class="hist" id="histBar">
+  <span class="hl">Session:</span>
+  <span style="font-size:11px;color:var(--t3)" id="histEmpty">No answers yet</span>
+</div>
+
+<!-- BOTTOM TABS -->
+<div class="btabs">
+  <div class="bt" onclick="goScreen('resume')">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 9l-2.5-2.5 1.4-1.4.85.84 2.15-2.34 1.4 1.4L10 18z"/></svg>
+    Resume
+  </div>
+  <div class="bt on" onclick="goScreen('voice')">
+    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1 1.93c-3.94-.49-7-3.85-7-7.93H2c0 4.97 3.75 9.07 8.5 9.9V21h3v-3.07c4.75-.83 8.5-4.93 8.5-9.9h-2c0 4.08-3.06 7.44-7 7.93V16h-1v-.07z"/></svg>
+    Practice
+  </div>
+  <div class="bt" onclick="goScreen('bank')">
+    <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+    Q&A Bank
+  </div>
+  <div class="bt" onclick="goScreen('company')">
+    <svg viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>
+    Companies
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// BUILT-IN Q&A (short version for size)
+// ══════════════════════════════════════
+const BUILTIN=[
+  {id:1,cat:'hr',cl:'HR',cc:'#2979FF',bg:'rgba(41,121,255,.14)',
+   q:"Tell me about yourself and your professional journey.",
+   a:"I am a Program Manager with 6 years of experience in telecom IT operations. I started as a NOC engineer monitoring BSS and NSS alarms on NMS and SNOC platforms, handling real-time escalations for pan-India networks. I progressed to Program Manager where I now lead end-to-end project delivery — from client requirements to development, deployment, and post-live support — managing a team of 15 plus engineers. I built AI-assisted automation using ChatGPT that cut manual reporting effort by 40%, and I own all program documentation including SOPs, HOTO, and KT documents. I am seeking a senior WFH role where I can apply this expertise at a larger scale.",
+   star:"S: 6 years NOC to PM. T: Lead 15 engineers + full project lifecycle. A: Delivered programs, AI automation. R: Seeking senior WFH role.",
+   tip:"Keep to 90 seconds. End with why you are here today. Always use numbers."},
+  {id:2,cat:'hr',cl:'HR',cc:'#2979FF',bg:'rgba(41,121,255,.14)',
+   q:"Why are you switching jobs right now?",
+   a:"I have valued my current role and grown from engineer to Program Manager. However, I have reached the ceiling of growth — no new domains, capped team size, and the technology is not evolving fast enough. I want to work where AI and automation are core to operations, not an experiment. I want a remote-first company that rewards output over presence. This is a strategic career move, not a reactive one.",
+   star:"",tip:"Never criticise your current company. Frame it as growth-seeking."},
+  {id:3,cat:'hr',cl:'HR',cc:'#2979FF',bg:'rgba(41,121,255,.14)',
+   q:"What is your salary expectation?",
+   a:"Based on my research on Glassdoor and Naukri for Program Manager and IT Operations Lead roles in Pune and Mumbai, the market rate for my profile with 6 years and team leadership is 15 to 18 LPA. That is my target. I am open to discussing the full package including variable components and WFH allowance. I would rather negotiate the full package than walk away over base salary alone.",
+   star:"",tip:"Never reveal current CTC first. Lead with market data."},
+  {id:4,cat:'hr',cl:'HR',cc:'#2979FF',bg:'rgba(41,121,255,.14)',
+   q:"Why should we hire you over other candidates?",
+   a:"Three reasons. First, I bring a rare combination of deep NOC operations experience with proven program management delivery. Second, I am AI-active not just AI-aware — I have built and deployed AI automation in live operations with measurable results. Third, I am an immediate joiner with zero ramp-up needed for telecom IT operations. I understand HPSM, MTX, BSS, NSS, escalation matrices, and SLA management at a deep level. I will contribute from day one.",
+   star:"",tip:"End with 'I will contribute from day one' — it is confident and memorable."},
+  {id:5,cat:'hr',cl:'HR',cc:'#2979FF',bg:'rgba(41,121,255,.14)',
+   q:"Tell me about your biggest professional achievement.",
+   a:"My biggest achievement is building an AI-driven reporting automation framework for our NOC team. Our team was spending 90 minutes per shift manually compiling alarm summaries and SLA reports. I used advanced Excel automation and ChatGPT prompt engineering to create a one-click reporting system that auto-parsed HPSM ticket data, calculated SLA compliance across time buckets, and generated management-ready reports. This reduced manual effort by 40%, standardized reporting across a team of 15 engineers, and improved data accuracy. I built it from scratch with no dedicated tech budget.",
+   star:"S: 90 min/shift manual reporting. T: Reduce without new tools. A: Built AI+Excel automation. R: 40% reduction, team-wide adoption.",
+   tip:"Always quantify achievements. Numbers make your answer 3x more credible."},
+  {id:6,cat:'tech',cl:'Technical',cc:'#00C853',bg:'rgba(0,200,83,.12)',
+   q:"Explain the complete alarm escalation process in an MTX NOC environment.",
+   a:"When a site equipment failure occurs, the NMS captures the alarm and HPSM automatically creates a trouble ticket. The MTX Smart Desk platform fetches this ticket within 30 to 60 seconds and updates the national dashboard. Our NOC team verifies severity and initiates the escalation matrix. For P1 alarms we must escalate to the field team within 20 minutes. The escalation goes from L1 CIR Engineer through L10 COG Team based on time elapsed without resolution. We document the RCA, update the ticket at each stage, and close it only after field confirmation and system restoration.",
+   star:"S: Site alarm. T: Resolve within 20-min SLA. A: MTX fetch → dashboard → escalation L1–L10. R: Zero SLA breach on P1s.",
+   tip:"Use actual tool names: HPSM, MTX, NMS, SNOC. Specifics verify expertise."},
+  {id:7,cat:'tech',cl:'Technical',cc:'#00C853',bg:'rgba(0,200,83,.12)',
+   q:"You have 30 simultaneous P1 alarms. Walk me through your exact process.",
+   a:"I apply a four-step protocol immediately. First, classify by alarm type not volume — Fire first, Battery plus DG combined second, then individual power failures. Second, prioritise by site — HUB sites before standard regardless of alarm age. Third, delegate — assign 4 to 6 alarms per engineer by circle. Fourth, personally handle the top 3 most critical escalations using the MTX calling page. Open a bridge call with the shift lead. Send a flash report to management within 15 minutes. Log every action in HPSM with timestamps.",
+   star:"S: 30 P1 alarms simultaneously. T: Maintain SLA. A: Triage → prioritise → delegate → personal escalation top 3. R: SLA maintained.",
+   tip:"The four-step protocol shows operational maturity. Speak slowly and systematically."},
+  {id:8,cat:'tech',cl:'Technical',cc:'#00C853',bg:'rgba(0,200,83,.12)',
+   q:"How do you use Excel for NOC reporting? Be specific about formulas.",
+   a:"I use VLOOKUP and INDEX-MATCH to join HPSM ticket exports with circle and node master data. COUNTIFS to calculate alarm volumes by RCA category, priority, and SLA bucket simultaneously. Pivot tables for hourly circle-wise domain breakdowns. TEXT and TIME functions to parse CC MTR timestamps from HPSM's raw format into decimal minutes for SLA bucket assignment. Conditional formatting highlights breaches in red automatically. I built a template where the analyst pastes fresh data and the complete report regenerates in 5 minutes, replacing a 90-minute manual process.",
+   star:"",tip:"Naming specific functions — COUNTIFS, INDEX-MATCH, TEXT, TIME — separates real Excel users."},
+  {id:9,cat:'pm',cl:'Program Mgr',cc:'#FFB300',bg:'rgba(255,179,0,.12)',
+   q:"Walk me through your end-to-end program management approach.",
+   a:"Five phases. Discovery: understand what the client wants and why. Planning: project plan with milestones, dependencies, 15% buffer, and a RAID log from day one. Execution: daily standups, weekly client status calls, issue log, track against plan. Delivery: I own UAT coordination, deployment sign-off, go-live support. Nothing goes live without written client approval. Closure: 2-week post-deployment hyper-care, retrospective, lessons documented in project closure report.",
+   star:"",tip:"Five-phase structure with specific names shows formal PM thinking."},
+  {id:10,cat:'pm',cl:'Program Mgr',cc:'#FFB300',bg:'rgba(255,179,0,.12)',
+   q:"How do you handle scope creep from a client?",
+   a:"I handle it through process not frustration. I have a signed scope document from day one as my baseline. When the client requests out-of-scope work, I say: great idea, let me show you the impact on timeline and cost. I document the change request, estimate effort, and present three options: defer to next phase, replace an existing feature of equal effort, or approve additional timeline and budget. Changes are conversations not confrontations.",
+   star:"S: Client requests out-of-scope. T: Protect delivery without damaging relationship. A: Signed scope → change request → 3 options. R: Client satisfied, no breach.",
+   tip:"Firm on process but flexible on relationship is the PM sweet spot."},
+  {id:11,cat:'mgr',cl:'Manager',cc:'#7C4DFF',bg:'rgba(124,77,255,.12)',
+   q:"Tell me about a time you turned around a low-performing team.",
+   a:"When I took over, SLA compliance was 67 percent. I spent two weeks observing before making changes. Three root causes: unclear priority classification, informal verbal shift handover causing dropped alarms, and no team review process. I fixed each: a laminated priority card at every workstation, a 10-minute written shift handover with a signed checklist, and weekly Monday reviews of last week's misses. Within 8 weeks SLA compliance was at 91 percent. The team did not change — the system did.",
+   star:"S: 67% SLA on takeover. T: Reach 90%+ without changing people. A: Three process fixes. R: 91% in 8 weeks.",
+   tip:"The phrase 'the team did not change — the system did' is a standout insight."},
+  {id:12,cat:'mgr',cl:'Manager',cc:'#7C4DFF',bg:'rgba(124,77,255,.12)',
+   q:"How do you handle conflict between two team members?",
+   a:"I address it early because conflict compounds. I speak to each person separately first to understand their perspective. I listen completely and look for the real root cause — workload imbalance, unclear ownership, or communication breakdown. Then I bring them together in a structured conversation with three rules: solve a problem not assign blame, speak for yourself not about each other, leave with a specific agreed action. In my experience 80 percent of team conflicts come from unclear ownership. I fix the process gap.",
+   star:"",tip:"Identifying the process gap behind interpersonal conflict shows senior-level management thinking."},
+  {id:13,cat:'scenario',cl:'Scenario',cc:'#00E5C3',bg:'rgba(0,229,195,.1)',
+   q:"3 AM, 30 P1 alarms, 2 engineers sick. What do you do?",
+   a:"I take charge immediately. One: call in the on-call backup engineers — we maintain a backup roster for exactly this. Two: triage alarms by domain — fire alarms and site-down first. Three: assign available engineers to highest-priority circles. Four: personally handle escalation calls for the top 5 most critical. Five: send a flash report to on-call manager within 15 minutes. Six: log every action with timestamp. After stabilisation I do an incident review to identify why 30 alarms hit simultaneously.",
+   star:"S: 30 P1 alarms, 2 absent, 3 AM. T: Maintain SLA. A: Backup roster → triage → assign → personal escalation top 5 → flash report. R: SLA maintained.",
+   tip:"This tests composure. Speak slowly. Show you have a process for chaos."},
+  {id:14,cat:'scenario',cl:'Scenario',cc:'#00E5C3',bg:'rgba(0,229,195,.1)',
+   q:"A client threatens to terminate the contract over SLA breaches.",
+   a:"I get on a call within the hour — not an email. I open by acknowledging directly: I understand why and I take full responsibility. I present a clear factual RCA — what caused each breach, impact, what we have already fixed. I present a 30-day remediation plan with weekly governance check-ins and specific improvement targets. I ask directly: if we deliver on this plan, will you give us the chance to restore trust? I do not beg and I do not make promises I cannot keep.",
+   star:"S: Client threatening termination. T: Retain contract. A: Immediate call → honest RCA → credible 30-day plan. R: Client retained.",
+   tip:"Asking directly 'will you give us the chance' shows confidence without desperation."},
+  {id:15,cat:'client',cl:'Client',cc:'#2979FF',bg:'rgba(41,121,255,.1)',
+   q:"How do you communicate a technical issue to a non-technical client?",
+   a:"I translate technical problems into business impact language. I never say 'the MTX platform API timed out.' I say: 'The system that automatically creates your alarm tickets stopped working for 40 minutes. 23 alarms were not automatically escalated. We caught it manually within 15 minutes and there were no SLA breaches. Here is the permanent fix.' What happened, what was the business impact, what we did about it, what prevents recurrence. Non-technical clients do not need to understand the solution — they need to trust you have it under control.",
+   star:"",tip:"The MTX to plain-English translation example is concrete and memorable."},
+  {id:16,cat:'ai',cl:'AI/Auto',cc:'#00C853',bg:'rgba(0,200,83,.1)',
+   q:"How have you used ChatGPT specifically to improve operations?",
+   a:"Three practical daily uses. First, report automation — engineered prompts that take raw HPSM ticket export data and return formatted escalation summaries and RCA pattern reports. 90 minutes of manual work in 5 minutes. Second, pattern detection — I describe unusual alarm patterns and get structured diagnostic hypotheses. Like having a senior engineer at 3 AM. Third, documentation — I paste draft SOPs and ask ChatGPT to review for completeness and logical flow. I also use it to prepare for client escalation calls by practising likely questions before the call.",
+   star:"",tip:"The client escalation call preparation use case is unique and impressive."},
+  {id:17,cat:'ai',cl:'AI/Auto',cc:'#00C853',bg:'rgba(0,200,83,.1)',
+   q:"What is your understanding of an AI Operations role?",
+   a:"An AI Operations role is about running AI and automation systems in production — ensuring they are reliable, accurate, monitored, and continuously improved. Core responsibilities: monitoring AI pipeline health, detecting when models produce incorrect outputs, managing incident response when AI systems fail, bridging between data science and operations teams. I am suited because my entire background is built on this mindset: monitor, detect anomaly, escalate, resolve, document, prevent recurrence. The asset monitored changes from a telecom site to an AI pipeline but the operational discipline is identical.",
+   star:"",tip:"'Same operational discipline, different asset' is a very effective bridge for AI Ops roles."},
+  {id:18,cat:'salary',cl:'Salary',cc:'#FFB300',bg:'rgba(255,179,0,.1)',
+   q:"We have a budget of 12 LPA. You seem to be expecting more. Why should we pay above budget?",
+   a:"I appreciate the transparency. Let me explain the value differential. I bring 6 years of telecom IT operational expertise that typically takes 2 to 3 years to develop in a new hire — that is immediate time-to-value. I bring AI automation capability that has already delivered a 40 percent efficiency gain in my current environment — that is direct cost saving. And I bring team leadership experience managing 15 engineers in a 24x7 environment that is genuinely rare at this level. The market data for this profile ranges from 15 to 18 LPA. At 12 LPA you would be getting 15 to 18 LPA value. I would ask you to reconsider the budget based on the return, not just the number.",
+   star:"",tip:"Reframing salary as ROI, not as your personal demand, is very powerful."}
+];
+
+// Custom questions from resume upload
+let customQs=[];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let gemKey='', coVal='indian', roleVal='auto', qnumVal='10', roundVal='hr';
+let currentQ=null, transcript='', qCount=0, totalScore=0, scores=[];
+let isListening=false, recognition=null, synth=window.speechSynthesis, proTxt='';
+let bankFilter='all', usedIds=[], vars={co:'indian',role:'auto',qnum:'10'};
+
+// ══════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════
+function activate(){
+  const k=document.getElementById('keyInp').value.trim();
+  if(!k.startsWith('AIza')){alert('Please paste a valid Google Gemini key starting with AIza');return;}
+  localStorage.setItem('iai2_key',k);gemKey=k;
+  document.getElementById('setup').style.display='none';
+}
+function skip(){gemKey='';document.getElementById('setup').style.display='none';}
+function resetKey(){localStorage.removeItem('iai2_key');document.getElementById('keyInp').value='';document.getElementById('setup').style.display='flex';}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function goScreen(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('scr-'+id).classList.add('on');
+  document.querySelectorAll('.bt').forEach((t,i)=>t.classList.toggle('on',['resume','voice','bank','company'][i]===id));
+}
+function setV(type,val,el){
+  vars[type]=val;
+  const rowMap={co:'coRow',role:'roleRow',qnum:'qnumRow'};
+  document.querySelectorAll('#'+rowMap[type]+' .pill').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+function setRound(r,el){
+  roundVal=r;
+  document.querySelectorAll('#roundRow .pill').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('qTagR').textContent=el.textContent;
+}
+
+// ══════════════════════════════════════
+// RESUME → GENERATE QUESTIONS (GEMINI)
+// ══════════════════════════════════════
+async function generateFromResume(){
+  const txt=document.getElementById('resumeInput').value.trim();
+  if(txt.length<60){alert('Please paste at least a few sentences of resume text.');return;}
+  if(!gemKey){
+    showStat('<span style="color:var(--gold)">API key required. Please set up your free Gemini key first (tap ⚙ Key in the top header).</span>');
+    return;
+  }
+  document.getElementById('genBtn').disabled=true;
+  showStat('<span style="color:var(--gold)">Reading resume and generating questions... (15-30 seconds)</span>');
+
+  const numQ=vars.qnum||'10';
+  const coType=document.querySelector('#coRow .pill.on')?.textContent||'General';
+  const role=document.querySelector('#roleRow .pill.on')?.textContent||'Auto detect';
+
+  const prompt=`You are an expert interview coach. Analyze this resume carefully and generate ${numQ} highly specific interview questions with ideal answers tailored to this exact person's background.
+
+RESUME:
+${txt}
+
+TARGET COMPANY TYPE: ${coType}
+TARGET ROLE: ${role}
+
+RULES:
+- Every question must be specific to what is actually in this resume — not generic
+- Reference their actual job titles, skills, tools, and achievements mentioned
+- Mix: 3-4 HR questions, 2-3 technical based on their exact skills, 2-3 leadership/PM, 2 scenario/behavioural
+- Answers must be written in first person as if the person is speaking
+- Answers should reference their actual experience from the resume
+
+FORMAT — use EXACTLY this, repeat for each question:
+---Q1---
+QUESTION: [question text]
+ANSWER: [4-6 sentence ideal answer in first person using their resume details]
+STAR: [one-line STAR breakdown OR NONE]
+TIP: [one specific speaking tip]
+---END---
+
+Generate all ${numQ} questions now.`;
+
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${gemKey}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:4000}})
+    });
+    const data=await res.json();
+    if(data.candidates&&data.candidates[0]){
+      const raw=data.candidates[0].content.parts[0].text;
+      parseAndShowQuestions(raw,numQ);
+    }else if(data.error){
+      showStat('<span style="color:var(--red)">Error: '+data.error.message+'</span>');
+    }
+  }catch(e){
+    showStat('<span style="color:var(--red)">Connection error: '+e.message+'</span>');
+  }
+  document.getElementById('genBtn').disabled=false;
+}
+
+function parseAndShowQuestions(raw,numQ){
+  const blocks=raw.split(/---Q\d+---/).filter(b=>b.trim()&&!b.includes('---END---'));
+  const items=[];
+  raw.split(/---Q\d+---/).forEach(block=>{
+    if(!block.includes('QUESTION:'))return;
+    const qm=block.match(/QUESTION:\s*(.+?)(?=ANSWER:)/s);
+    const am=block.match(/ANSWER:\s*(.+?)(?=STAR:)/s);
+    const sm=block.match(/STAR:\s*(.+?)(?=TIP:)/s);
+    const tm=block.match(/TIP:\s*(.+?)(?=---|$)/s);
+    if(qm&&am)items.push({
+      q:(qm[1]||'').trim(),
+      a:(am[1]||'').trim(),
+      star:(sm?sm[1].trim():''),
+      tip:(tm?tm[1].trim():'')
+    });
+  });
+
+  if(items.length===0){
+    // Try alternate parsing
+    const qMatches=[...raw.matchAll(/QUESTION:\s*(.+?)(?=ANSWER:)/gs)];
+    const aMatches=[...raw.matchAll(/ANSWER:\s*(.+?)(?=STAR:|---)/gs)];
+    for(let i=0;i<Math.min(qMatches.length,aMatches.length);i++){
+      items.push({q:qMatches[i][1].trim(),a:aMatches[i][1].trim(),star:'',tip:''});
+    }
+  }
+
+  if(items.length===0){
+    showStat('<span style="color:var(--red)">Could not parse questions. Please try again — sometimes Gemini formats differently.</span>');
+    return;
+  }
+
+  showStat('<span style="color:var(--green)">Generated '+items.length+' custom questions from your resume!</span>');
+
+  // Save to custom bank
+  customQs=items.map((item,i)=>({
+    id:1000+i,cat:'custom',cl:'My Resume',cc:'#7C4DFF',bg:'rgba(124,77,255,.12)',
+    q:item.q,a:item.a,star:item.star||'',tip:item.tip||'',co:'all'
+  }));
+
+  // Show custom pill in voice and bank
+  document.getElementById('customPill').style.display='';
+  document.getElementById('customFilter').style.display='';
+
+  // Render
+  document.getElementById('genResults').innerHTML=`
+    <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin:10px 0 8px;color:var(--t)">Your ${items.length} Custom Questions</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:10px;line-height:1.55;padding:10px;background:rgba(0,229,195,.06);border-radius:var(--r);border:0.5px solid rgba(0,229,195,.15)">
+      Tap any question to see the ideal answer. Tap "Practice with voice" to speak your answer and get AI evaluation.
+    </div>
+    ${items.map((item,i)=>`
+    <div class="gq-item">
+      <div class="gq-hd" onclick="toggleGQ(${i})">
+        <div class="gq-num">${i+1}</div>
+        <div class="gq-q">${item.q}</div>
+        <div class="gq-chev" id="gc${i}">▼</div>
+      </div>
+      <div class="gq-body" id="gb${i}">
+        <div class="gq-a-lbl">Ideal answer for your profile</div>
+        <div class="gq-a-txt">${item.a}</div>
+        ${item.star&&item.star!=='NONE'?`<div class="gq-star"><div class="gq-star-lbl">STAR Method</div><div class="gq-star-txt">${item.star}</div></div>`:''}
+        ${item.tip?`<div class="gq-tip">Speaking tip: ${item.tip}</div>`:''}
+        <button class="gq-prac" onclick="pracCustom(${i})">Practice this question with voice ↗</button>
+      </div>
+    </div>`).join('')}`;
+  setTimeout(()=>document.getElementById('genResults').scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+
+function toggleGQ(i){
+  const bd=document.getElementById('gb'+i);
+  const ch=document.getElementById('gc'+i);
+  const open=bd.classList.contains('open');
+  bd.classList.toggle('open',!open);ch.classList.toggle('open',!open);
+}
+
+function pracCustom(i){
+  const q=customQs[i];if(!q)return;
+  currentQ=q;qCount++;
+  document.getElementById('qTxt').textContent=q.q;
+  document.getElementById('qNum').textContent='Q'+qCount+' · From Your Resume';
+  document.getElementById('qTagR').textContent='Custom';
+  document.getElementById('qTagCustom').style.display='';
+  document.getElementById('qTagC').style.display='none';
+  document.getElementById('ansBox').classList.remove('show');
+  document.getElementById('ansBtn').textContent='👁 Answer';
+  document.getElementById('evalCard').classList.remove('show');
+  goScreen('voice');
+  setTimeout(()=>{speakText(q.q,()=>{setVS('idle');document.getElementById('stLbl').textContent='Tap mic to speak your answer';});setVS('speaking');},400);
+}
+
+function showStat(html){
+  const s=document.getElementById('genStat');s.className='stat-msg on';s.innerHTML=html;
+}
+
+// ══════════════════════════════════════
+// GET QUESTION (BUILT-IN)
+// ══════════════════════════════════════
+function getQ(){
+  stopSpeech();
+  document.getElementById('evalCard').classList.remove('show');
+  document.getElementById('ansBox').classList.remove('show');
+  document.getElementById('ansBtn').textContent='👁 Answer';
+  transcript='';
+  const tb=document.getElementById('tBox');tb.textContent='Your words appear here as you speak...';tb.classList.remove('filled');
+  document.getElementById('subBtn').disabled=true;
+  document.getElementById('redoBtn').disabled=false;
+  document.getElementById('qTagCustom').style.display='none';
+  document.getElementById('qTagC').style.display='';
+
+  let pool;
+  if(roundVal==='custom'){
+    pool=customQs;
+  }else{
+    pool=BUILTIN.filter(q=>q.cat===roundVal);
+  }
+  if(!pool.length){document.getElementById('qTxt').textContent='No questions in this category. Please switch round or upload a resume first.';return;}
+  const avail=pool.filter(q=>!usedIds.includes(q.id));
+  const src=avail.length?avail:pool;
+  const pick=src[Math.floor(Math.random()*src.length)];
+  if(avail.length)usedIds.push(pick.id);
+  currentQ=pick;qCount++;
+  document.getElementById('qTxt').textContent=pick.q;
+  document.getElementById('qNum').textContent='Q'+qCount+' · '+pick.cl;
+  document.getElementById('qTagR').textContent=pick.cl;
+  if(roundVal==='custom'){document.getElementById('qTagCustom').style.display='';document.getElementById('qTagC').style.display='none';}
+  document.getElementById('scoreDisp').textContent='Q:'+qCount;
+  speakText(pick.q,()=>{setVS('idle');document.getElementById('stLbl').textContent='Tap mic to speak your answer';});
+  setVS('speaking');
+}
+
+function speakQ(){if(currentQ)speakText(currentQ.q);}
+
+// ══════════════════════════════════════
+// ANSWER REVEAL
+// ══════════════════════════════════════
+function toggleAns(){
+  if(!currentQ)return;
+  const box=document.getElementById('ansBox');
+  const open=box.classList.contains('show');
+  if(open){box.classList.remove('show');document.getElementById('ansBtn').textContent='👁 Answer';}
+  else{
+    document.getElementById('ansTxt').textContent=currentQ.a;
+    const sb=document.getElementById('starB'),st=document.getElementById('starTxt');
+    if(currentQ.star&&currentQ.star!=='NONE'){sb.style.display='block';st.textContent=currentQ.star;}else{sb.style.display='none';}
+    const tb=document.getElementById('tipB');
+    if(currentQ.tip){tb.style.display='block';tb.textContent='Speaking tip: '+currentQ.tip;}else{tb.style.display='none';}
+    box.classList.add('show');
+    document.getElementById('ansBtn').textContent='👁 Hide';
+    setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+  }
+}
+
+// ══════════════════════════════════════
+// SPEECH SYNTHESIS
+// ══════════════════════════════════════
+function speakText(text,onEnd){
+  stopSpeech();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=0.9;u.pitch=1.0;u.volume=1.0;
+  const vs=synth.getVoices();
+  const v=vs.find(v=>v.lang==='en-US'&&v.name.includes('Google'))||vs.find(v=>v.lang==='en-US')||vs.find(v=>v.lang.startsWith('en'))||vs[0];
+  if(v)u.voice=v;
+  u.onstart=()=>setWave('spk');
+  u.onend=()=>{setWave('off');if(onEnd)onEnd();};
+  u.onerror=()=>{setWave('off');if(onEnd)onEnd();};
+  synth.speak(u);
+}
+function stopSpeech(){if(synth.speaking)synth.cancel();setWave('off');}
+function speakPro(){if(proTxt)speakText(proTxt);}
+
+// ══════════════════════════════════════
+// SPEECH RECOGNITION
+// ══════════════════════════════════════
+function initRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    alert('Speech recognition not available in this browser.\n\nFor Android: use Chrome browser.\nFor iPhone: use Safari browser.\n\nAlso make sure the app is opened via https:// URL (GitHub Pages or Netlify), not from a local file.');
+    return false;
+  }
+  recognition=new SR();recognition.continuous=true;recognition.interimResults=true;recognition.lang='en-IN';
+  let fin='';
+  recognition.onresult=e=>{
+    let interim='';fin='';
+    for(let i=0;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript+' ';else interim+=e.results[i][0].transcript;}
+    const d=(fin+interim).trim();
+    const tb=document.getElementById('tBox');tb.textContent=d||'Listening...';tb.classList.toggle('filled',d.length>0);
+    transcript=fin.trim()||d;
+  };
+  recognition.onerror=e=>{
+    if(e.error==='no-speech')return;
+    if(e.error==='not-allowed')alert('Microphone permission denied.\n\nOn Android Chrome: tap the lock icon in the address bar → Allow microphone.\nOn iPhone Safari: go to Settings → Safari → Microphone → Allow.');
+    stopListening();setVS('idle');
+  };
+  recognition.onend=()=>{if(isListening)try{recognition.start();}catch(e){}};
+  return true;
+}
+function startListening(){
+  if(!recognition&&!initRec())return;
+  transcript='';isListening=true;
+  const tb=document.getElementById('tBox');tb.textContent='Listening...';tb.classList.remove('filled');
+  try{recognition.start();}catch(e){recognition=null;if(!initRec())return;try{recognition.start();}catch(e2){}}
+  setVS('listening');setWave('on');
+}
+function stopListening(){
+  isListening=false;if(recognition)try{recognition.stop();}catch(e){}
+  setWave('off');
+}
+function toggleMic(){
+  if(synth.speaking){stopSpeech();setVS('idle');return;}
+  if(isListening){
+    stopListening();setVS('idle');
+    const has=transcript&&transcript.length>5;
+    document.getElementById('subBtn').disabled=!has;
+    document.getElementById('stLbl').textContent=has?'Done! Tap Submit Answer.':'Short answer — tap mic to try again.';
+    if(has)document.getElementById('stLbl').className='stlbl g';
+  }else{
+    if(!currentQ){getQ();return;}
+    document.getElementById('subBtn').disabled=true;
+    document.getElementById('evalCard').classList.remove('show');
+    startListening();
+  }
+}
+function redoAns(){
+  transcript='';
+  const tb=document.getElementById('tBox');tb.textContent='Your words appear here as you speak...';tb.classList.remove('filled');
+  document.getElementById('subBtn').disabled=true;
+  document.getElementById('evalCard').classList.remove('show');
+  setVS('idle');document.getElementById('stLbl').textContent='Tap mic to try again';document.getElementById('stLbl').className='stlbl';
+}
+
+// ══════════════════════════════════════
+// EVALUATION — GEMINI FREE
+// ══════════════════════════════════════
+async function submitAns(){
+  if(!transcript||transcript.length<5){alert('Please speak your answer first!');return;}
+  stopListening();setVS('processing');
+  document.getElementById('subBtn').disabled=true;
+  if(gemKey){await evalGemini();}else{evalLocal();}
+}
+
+async function evalGemini(){
+  const prompt=`You are a strict interview coach. Evaluate this spoken answer.
+
+Question: "${currentQ?currentQ.q:''}"
+Spoken Answer: "${transcript}"
+
+Reply in EXACTLY this format, nothing else:
+SCORE: X/10
+CONTENT: X/4
+STRUCTURE: X/3
+CLARITY: X/3
+GOOD: [specific positive point]
+FIX: [specific grammar or content issue]
+FIX: [another issue if applicable, otherwise skip]
+PRO: "[complete 4-5 sentence professionally rewritten version in quotes]"`;
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${gemKey}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:600}})
+    });
+    const data=await res.json();
+    if(data.candidates&&data.candidates[0]){showEval(data.candidates[0].content.parts[0].text);}
+    else if(data.error){evalLocal('API: '+data.error.message);}
+    else{evalLocal();}
+  }catch(e){evalLocal('Connection error');}
+}
+
+function evalLocal(note){
+  const w=transcript.split(' ').length;
+  const n=/\d/.test(transcript);
+  const s=/(situation|task|action|result|example|when|managed|led|delivered)/i.test(transcript);
+  const sc=Math.min(9,Math.max(3,3+(w>25?1:0)+(w>55?1:0)+(w>80?1:0)+(n?1:0)+(s?2:0)));
+  showEval(`SCORE: ${sc}/10\nCONTENT: ${Math.min(4,Math.floor(sc*.4))}/4\nSTRUCTURE: ${Math.min(3,Math.floor(sc*.3))}/3\nCLARITY: ${Math.min(3,Math.floor(sc*.3))}/3\nGOOD: You answered the question with ${w} words\nFIX: ${!n?'Add specific numbers and metrics — they make answers 3x more credible':'Continue building on data points'}\nFIX: ${sc<6?'Use STAR method — Situation, Task, Action, Result — for every behavioural question':'Work on making your opening sentence stronger and more direct'}\nPRO: "${currentQ?currentQ.a.substring(0,280)+'...':(note||'Practice using STAR method with specific numbers and examples from your real experience.')}"`);
+}
+
+function showEval(text){
+  const sm=text.match(/SCORE:\s*(\d+(?:\.\d+)?)\/10/i);
+  const cm=text.match(/CONTENT:\s*(\d+(?:\.\d+)?)\/4/i);
+  const stm=text.match(/STRUCTURE:\s*(\d+(?:\.\d+)?)\/3/i);
+  const clm=text.match(/CLARITY:\s*(\d+(?:\.\d+)?)\/3/i);
+  const goods=[];let m,r=/GOOD:\s*(.+)/gi;while((m=r.exec(text))!==null)goods.push(m[1].trim());
+  const bads=[];let r2=/FIX:\s*(.+)/gi;while((m=r2.exec(text))!==null)bads.push(m[1].trim());
+  const pm=text.match(/PRO:\s*"?(.+)"?\s*$/is);
+  const score=sm?parseFloat(sm[1]):5;
+  scores.push(score);const avg=(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1);
+  document.getElementById('scoreDisp').textContent='Avg: '+avg+'/10';
+  const col=score>=7?'var(--green)':score>=5?'var(--gold)':'var(--red)';
+  const bg=score>=7?'rgba(0,200,83,.12)':score>=5?'rgba(255,179,0,.12)':'rgba(255,23,68,.1)';
+  const ec=document.getElementById('evalC');ec.textContent=score;ec.style.background=bg;ec.style.color=col;
+  document.getElementById('evalSub').textContent='Q'+qCount+' · '+(currentQ?currentQ.cl:'')+'· '+score+'/10';
+  document.getElementById('siC').textContent=(cm?cm[1]:'?')+'/4';
+  document.getElementById('siS').textContent=(stm?stm[1]:'?')+'/3';
+  document.getElementById('siCl').textContent=(clm?clm[1]:'?')+'/3';
+  document.getElementById('eFill').style.width=(score/10*100).toFixed(0)+'%';
+  document.getElementById('eFill').style.background=col;
+  document.getElementById('eGoods').innerHTML=goods.map(g=>`<div class="egood">✓ ${g}</div>`).join('')||'<div class="egood">✓ You answered the question</div>';
+  document.getElementById('eBads').innerHTML=bads.map(b=>`<div class="ebad">✗ ${b}</div>`).join('')||'<div class="ebad">✗ Add specific examples and metrics</div>';
+  proTxt=pm?pm[1].replace(/^"|"$/g,''):(currentQ?currentQ.a:'Practice using STAR format.');
+  document.getElementById('ePro').textContent=proTxt;
+  document.getElementById('evalCard').classList.add('show');
+  addChip(qCount,score);setVS('idle');
+  setTimeout(()=>document.getElementById('evalCard').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+  setTimeout(()=>speakText('Your score is '+score+' out of 10. '+(bads.length?'Key improvement: '+bads[0]:'Good attempt. ')+'Professional version: '+proTxt.substring(0,180)),600);
+}
+
+function addChip(n,s){
+  const bar=document.getElementById('histBar');
+  document.getElementById('histEmpty').style.display='none';
+  const col=s>=7?'var(--green)':s>=5?'var(--gold)':'var(--red)';
+  const bg=s>=7?'rgba(0,200,83,.1)':s>=5?'rgba(255,179,0,.1)':'rgba(255,23,68,.07)';
+  const c=document.createElement('div');c.className='hchip';
+  c.style.cssText=`background:${bg};color:${col};border:1px solid ${col}33`;
+  c.textContent='Q'+n+': '+s+'/10';
+  bar.appendChild(c);
+}
+
+// ══════════════════════════════════════
+// Q&A BANK
+// ══════════════════════════════════════
+function filterBank(cat,el){
+  bankFilter=cat;
+  document.querySelectorAll('#bankFilters .pill').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderBank();
+}
+function renderBank(){
+  const allItems=[...BUILTIN,...customQs];
+  const filtered=bankFilter==='all'?BUILTIN:bankFilter==='custom'?customQs:BUILTIN.filter(q=>q.cat===bankFilter);
+  document.getElementById('bankSub').textContent=filtered.length+' questions with ideal answers';
+  document.getElementById('bankList').innerHTML=filtered.map(item=>`
+    <div class="qa-item">
+      <div class="qa-hd" onclick="toggleB('${item.id}')">
+        <span class="qa-badge" style="background:${item.bg};color:${item.cc}">${item.cl}</span>
+        <span class="qa-qt">${item.q}</span>
+        <span class="qa-ch" id="qc${item.id}">▼</span>
+      </div>
+      <div class="qa-bd" id="qb${item.id}">
+        <div class="qa-al">Ideal answer</div>
+        <div class="qa-at">${item.a}</div>
+        ${item.star&&item.star!=='NONE'?`<div class="gq-star" style="margin-top:8px"><div class="gq-star-lbl">STAR</div><div class="gq-star-txt">${item.star}</div></div>`:''}
+        ${item.tip?`<div class="gq-tip" style="margin-top:7px">${item.tip}</div>`:''}
+        <button class="qa-pr" onclick="pracFromBank('${item.id}')">Practice this with voice ↗</button>
+      </div>
+    </div>`).join('');
+}
+function toggleB(id){
+  const bd=document.getElementById('qb'+id);
+  const ch=document.getElementById('qc'+id);
+  if(bd){const open=bd.classList.contains('open');bd.classList.toggle('open',!open);ch.classList.toggle('open',!open);}
+}
+function pracFromBank(id){
+  const all=[...BUILTIN,...customQs];
+  const q=all.find(x=>x.id==id);if(!q)return;
+  currentQ=q;qCount++;roundVal=q.cat;
+  document.getElementById('qTxt').textContent=q.q;
+  document.getElementById('qNum').textContent='Q'+qCount+' · '+q.cl+' · From Q&A Bank';
+  document.getElementById('qTagR').textContent=q.cl;
+  if(q.cat==='custom'){document.getElementById('qTagCustom').style.display='';document.getElementById('qTagC').style.display='none';}else{document.getElementById('qTagCustom').style.display='none';document.getElementById('qTagC').style.display='';}
+  document.getElementById('ansBox').classList.remove('show');
+  document.getElementById('ansBtn').textContent='👁 Answer';
+  goScreen('voice');
+  setTimeout(()=>{speakText(q.q,()=>{setVS('idle');document.getElementById('stLbl').textContent='Tap mic to speak your answer';});setVS('speaking');},300);
+}
+
+// ══════════════════════════════════════
+// COMPANY MODE
+// ══════════════════════════════════════
+const CO={
+  'TCS':{style:'TCS heavily uses STAR method. They focus on process adherence, teamwork, and client handling. For Operations roles they test SLA knowledge deeply.',qs:[
+    {q:'TCS values customer centricity. Give an example where you put the client first even when it was hard for your team.',a:"When our team was overwhelmed with 30 simultaneous alarms, my first call was to the client to give them a status update before they called us. I took 2 minutes away from internal response to make that proactive call. The client later told the account manager that was the moment they decided to renew the contract. Client communication always comes first, even in a crisis."},
+    {q:'How do you maintain process discipline under high pressure?',a:"I believe process is what saves you under pressure, not what slows you down. I built standard procedures for every alarm type so engineers do not have to think during a crisis — they execute the SOP. Our SLA compliance went from 67% to 91% when I formalized the shift handover checklist alone. Process is operational muscle memory."},
+    {q:'Tell me about leading without a formal leadership title.',a:"Before my Program Manager title, I identified our team was losing 2 hours per shift on manual reporting. I designed the Excel automation on my own time, tested it with colleagues, and trained the whole team. Management recognized the efficiency gain and formalized my role. Leadership is seeing a gap and filling it — not waiting for a title."}
+  ]},
+  'Infosys':{style:'Infosys focuses on CLIFE values (Client Value, Leadership, Integrity, Fairness, Excellence). They want structured STAR answers and evidence of continuous learning.',qs:[
+    {q:'Infosys values continuous learning. How have you upskilled in the past year?',a:"In the past year I have actively learned two new skill domains. First, AI and prompt engineering — I moved from casual ChatGPT use to building structured prompt libraries that save my team 2 hours per shift. Second, I have been learning Python targeting data automation. I study 30 minutes daily. Learning is not a phase for me — it is a professional discipline."},
+    {q:'Give an example where you improved a process that was considered standard.',a:"Our shift handover was a 5-minute verbal briefing everyone considered standard. I identified 30% of our missed alarms happened in the first 2 hours of a shift — right after handover. I redesigned handover as a written 10-minute checklist with a signed record. Missed alarm rate in the first 2 hours dropped by 85%. The process that was standard was silently causing failures."},
+    {q:'How do you demonstrate integrity when no one is watching?',a:"Every time I write an SLA report I include the breaches we caused, not just those we avoided. It would be easy to frame numbers favourably. But management makes decisions based on my data. If my data is misleading, their decisions will be wrong. Integrity is being accurate when it costs you something."}
+  ]},
+  'Wipro':{style:"Wipro focuses on Spirit of Wipro values: intensity to win, acting with sensitivity, and being unyielding on integrity. Questions are behavioural and values-based.",qs:[
+    {q:'How have you demonstrated adaptability in a rapidly changing environment?',a:"When MTX Smart Desk was introduced to replace our manual alarm process, the learning curve was steep and some engineers resisted. I adapted immediately — learned the platform in the first week, documented the new workflow as an SOP, and ran training sessions during shift downtimes. Within 3 weeks the entire team was proficient. Adaptability is not just accepting change personally — it is helping your team through it."},
+    {q:'Tell me about a time you worked in a diverse team.',a:"I manage 15 engineers across 24x7 shifts including people from different states, experience levels from freshers to 5-year veterans, and different technical specialisations. I build team cohesion through shared ownership of results rather than individual metrics. When one shift's performance drops, the whole team reviews it together as a team problem not an individual failure."},
+    {q:'How do you contribute beyond your job description?',a:"The AI reporting framework I built was not in my job description — it was an initiative I took to solve a pain point I observed. I also mentor junior engineers informally. And I have documented processes that were previously undocumented, creating institutional knowledge that protects the organisation beyond my own tenure."}
+  ]},
+  'HCL':{style:'HCL interviews for IT ops roles are deeply technical. They test specific tool knowledge, system expertise, and problem-solving. Leadership is also tested.',qs:[
+    {q:'Describe your hands-on experience with telecom NMS platforms.',a:"I have 6 years of daily NMS experience monitoring BSS and NSS domains for real-time alarm monitoring, performance KPI tracking, and fault management. On the SNOC side I have operated MTX Smart Desk which provides circle-wise alarm analytics, auto HPSM ticket fetch within 30 to 60 seconds, and a structured escalation calling page. I have also worked with Ericsson ENM and Huawei iManager for element-level visibility."},
+    {q:'How would you handle a vendor escalation for a critical network fault?',a:"First I verify the fault is not caused by our configuration before blaming the vendor — 30% of what looks like vendor faults are actually our issues. Then I open a formal trouble ticket with the vendor and send a written escalation with ticket number, impact description, and required response time — no verbal commitments. If the vendor's response does not meet SLA, I escalate within their organisation to the service delivery lead. I maintain a log of every vendor escalation reviewed quarterly in governance meetings."},
+    {q:'How do you manage SLA reporting across multiple circles simultaneously?',a:"I manage multi-circle SLA reporting through standardisation and automation. Every circle uses the same ticket export format and SLA bucket definitions, allowing a single Excel automation to process all circles in one operation. My pivot table structure allows me to slice SLA compliance by circle, alarm type, and time window simultaneously. I also maintain a circle-specific 4-week trend tracker to identify deterioration before it becomes a client issue."}
+  ]},
+  'IBM':{style:"IBM uses competency-based interviews testing innovation, cross-team collaboration, and business impact. Technical depth combined with business language is key.",qs:[
+    {q:'IBM values innovation. Describe where you introduced something new that improved operations.',a:"I introduced AI-assisted reporting to our NOC team. I engineered a prompt library of 15 tested templates that convert raw HPSM data into management-ready reports. The innovation reduced reporting effort by 40% across a 15-person team — approximately 700 engineering hours saved annually. I documented the approach in an SOP so any future team member can replicate it. Innovation without documentation is a one-time event."},
+    {q:'Tell me about solving a complex problem by collaborating across teams.',a:"During MTX Smart Desk delivery, the dashboard was showing incorrect data for 3 circles. The problem sat at the intersection of NMS data feed, platform ETL logic, and our circle master reference data. No single team owned all three. I organized a joint working session with all three teams, documented the data flow end-to-end, identified the mapping error, and coordinated the fix in parallel across all three teams. The dashboard went live 2 days after the joint session."},
+    {q:'How do you balance innovation with operational stability?',a:"I operate by a simple rule: innovate on process, not on production. Every new automation is tested in a parallel track alongside the existing process before any switchover. I maintained our old manual reporting for 4 weeks after the AI automation was live, running both in parallel, before retiring the manual process. If the new process fails we revert immediately with zero impact."}
+  ]},
+  'Accenture':{style:"Accenture focuses on digital transformation, client impact, and responsible AI use. Your AI experience is very relevant here.",qs:[
+    {q:"Tell me about a digital transformation you drove in your current role.",a:"I drove the digital transformation of our NOC reporting from purely manual to AI-assisted automated pipeline. Old state: 90 minutes per shift manually compiling reports. New state: one analyst pastes fresh ticket data, a pre-built template auto-generates the complete report in 5 minutes. 40% efficiency gain, zero additional budget. This is the kind of transformation Accenture clients want: pragmatic, measurable, immediately deployable."},
+    {q:"How do you ensure technology adoption is sustainable, not just a one-time project?",a:"My sustainability framework: documentation — every automation gets an SOP any engineer can follow; training — I train the whole team not just one user; ownership — I designate a named owner for each automation. My AI reporting tool has been running without my direct involvement for 6 months because of these three steps."},
+    {q:"How do you ensure AI tools are used responsibly in operations?",a:"Three things: human verification — I never let an AI-generated report go to a client without checking the output against raw data; transparency — I tell clients reporting is AI-assisted and outputs are human-verified; scope limits — I use AI for analysis and documentation, not for making escalation decisions. The decision to escalate a P1 alarm to the CTO is made by a human who carries accountability."}
+  ]},
+  'Tech Mahindra':{style:"Tech Mahindra interviews for telecom ops are heavily technical. Deep knowledge of NMS/SNOC tools, vendor platforms, and SLA management is expected.",qs:[
+    {q:'What is your experience with telecom infrastructure monitoring end-to-end?',a:"I have comprehensive experience monitoring the full telecom infrastructure stack. At site level: power systems — AC, DG, UPS, rectifier, battery. At network level: BTS and BSC alarm management via NMS. At core level: MTX and BSS switching alarms via SNOC. I work with HPSM for ticket management end-to-end and have built reporting automation that aggregates data from all three layers into a single management view. I have worked with both Ericsson and Huawei equipment."},
+    {q:'How do you approach a fault that affects multiple vendors and domains simultaneously?',a:"A multi-vendor multi-domain fault is a coordination challenge as much as a technical one. First, isolate the common factor — is it power, backhaul, or core? This determines where the root cause sits. Second, activate all relevant vendor escalation paths simultaneously not sequentially. Third, designate one engineer as cross-team coordinator on a bridge call so teams do not wait for each other. Fourth, maintain a single incident timeline in HPSM updated by all teams."},
+    {q:'How do you manage knowledge in a team that works on complex proprietary systems?',a:"I run a monthly knowledge capture session where each engineer documents one process or system behaviour not yet in our SOPs. I pair engineers intentionally — someone with deep system knowledge with someone who does not know it yet. When a critical engineer is leaving, I activate a 5-day structured KT process and personally verify the completeness of the handover. Zero operational disruption in every transition I have managed."}
+  ]},
+  'Amazon':{style:"Amazon interviews are built entirely around their Leadership Principles. Every answer must map to an LP. Most relevant: Ownership, Deliver Results, Customer Obsession, Insist on Highest Standards, Dive Deep.",qs:[
+    {q:"Tell me about taking ownership of a problem that was not yours to fix. [LP: Ownership]",a:"During a major network event, the vendor's escalation matrix had outdated contacts — calls were not reaching the right engineers. This was technically the vendor's problem. But my SLAs were breaching because of their broken process. I took ownership: I personally called 12 vendor contacts until I found the correct escalation path, updated the matrix myself, and sent the corrected version to both the vendor and my management. I then added a quarterly vendor contact verification to our process calendar. Ownership means: if it affects my results, it is my problem."},
+    {q:"Describe insisting on a higher standard when others thought good enough was acceptable. [LP: Insist on Highest Standards]",a:"Our weekly SLA report had been good enough for 2 years — overall SLA percentage but no circle-wise breakdown, no RCA analysis, no missing TT count. Management accepted it. I did not. I spent 3 weekends building a new format. When I showed management they asked why we had been doing the old version so long. The new format became the standard. The old way was acceptable — the new way was actually useful."},
+    {q:"Give an example of diving deep into data to find a non-obvious problem. [LP: Dive Deep]",a:"Our overall SLA compliance was 89% which looked fine. I sliced it by shift, circle, and alarm type. I found the 3 AM to 6 AM shift had 71% compliance — 18 points below day shift. Further analysis showed those engineers were not bad; they were handling 40% more alarms because the night shift was understaffed due to a staffing model that had not adjusted for 35% network growth. I presented the data and we added one engineer to the overnight roster. Compliance went to 91% uniformly. Surface metrics lie — only deep data tells the truth."}
+  ]}
+};
+
+function loadCo(name,el){
+  document.querySelectorAll('.co-card').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const co=CO[name];
+  if(!co){document.getElementById('coRes').innerHTML='<div style="color:var(--t3);font-size:13px">Coming soon...</div>';return;}
+  document.getElementById('coRes').innerHTML=`
+    <div style="background:rgba(0,229,195,.06);border:1px solid rgba(0,229,195,.14);border-radius:var(--rl);padding:12px 14px;margin-bottom:10px">
+      <div style="font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:4px">${name} Interview Style</div>
+      <div style="font-size:12px;color:var(--t2);line-height:1.65">${co.style}</div>
+    </div>
+    ${co.qs.map((item,i)=>`
+    <div class="qa-item" style="margin-bottom:7px">
+      <div class="qa-hd" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.qa-ch').classList.toggle('open')">
+        <span class="qa-badge" style="background:rgba(255,179,0,.12);color:var(--gold)">${name} Q${i+1}</span>
+        <span class="qa-qt">${item.q}</span>
+        <span class="qa-ch">▼</span>
+      </div>
+      <div class="qa-bd">
+        <div class="qa-al">Ideal answer for ${name}</div>
+        <div class="qa-at">${item.a}</div>
+        <button class="qa-pr" onclick="pracCoQ('${encodeURIComponent(item.q)}','${encodeURIComponent(item.a)}','${name}')">Practice with voice ↗</button>
+      </div>
+    </div>`).join('')}`;
+  setTimeout(()=>document.getElementById('coRes').scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+
+function pracCoQ(qEnc,aEnc,coName){
+  currentQ={q:decodeURIComponent(qEnc),a:decodeURIComponent(aEnc),cl:coName,cat:'hr',star:'',tip:'Use the STAR method and reference your actual experience.'};
+  qCount++;
+  document.getElementById('qTxt').textContent=currentQ.q;
+  document.getElementById('qNum').textContent='Q'+qCount+' · '+coName+' Company Question';
+  document.getElementById('qTagR').textContent=coName;
+  document.getElementById('qTagCustom').style.display='none';document.getElementById('qTagC').style.display='';
+  document.getElementById('ansBox').classList.remove('show');
+  document.getElementById('ansBtn').textContent='👁 Answer';
+  goScreen('voice');
+  setTimeout(()=>{speakText(currentQ.q,()=>{setVS('idle');document.getElementById('stLbl').textContent='Tap mic to speak your answer';});setVS('speaking');},400);
+}
+
+// ══════════════════════════════════════
+// VOICE STATE UI
+// ══════════════════════════════════════
+function setVS(s){
+  const mb=document.getElementById('micBtn');
+  const ms=document.getElementById('micSvg');
+  const sl=document.getElementById('stLbl');
+  ['vra','vrb','vrc'].forEach(id=>document.getElementById(id).classList.remove('p'));
+  mb.className='mic'+(s==='listening'?' ls':s==='speaking'?' sp':'');
+  if(s==='listening'){
+    ['vra','vrb','vrc'].forEach(id=>document.getElementById(id).classList.add('p'));
+    ms.innerHTML='<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1 1.93c-3.94-.49-7-3.85-7-7.93H2c0 4.97 3.75 9.07 8.5 9.9V21h3v-3.07c4.75-.83 8.5-4.93 8.5-9.9h-2c0 4.08-3.06 7.44-7 7.93V16h-1v-.07z"/>';
+    sl.className='stlbl l';sl.textContent='Listening... speak your answer now';
+  }else if(s==='speaking'){
+    ms.innerHTML='<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+    sl.className='stlbl s';sl.textContent='Coach is speaking — listen carefully';
+  }else if(s==='processing'){
+    sl.className='stlbl g';sl.textContent='Evaluating your answer...';
+  }else{
+    ms.innerHTML='<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1 1.93c-3.94-.49-7-3.85-7-7.93H2c0 4.97 3.75 9.07 8.5 9.9V21h3v-3.07c4.75-.83 8.5-4.93 8.5-9.9h-2c0 4.08-3.06 7.44-7 7.93V16h-1v-.07z"/>';
+    sl.className='stlbl';
+  }
+}
+function setWave(type){
+  for(let i=1;i<=5;i++){
+    const w=document.getElementById('w'+i);
+    w.className='wb '+(type==='off'?'off':type==='on'?'on':'spk');
+  }
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+window.onload=()=>{
+  gemKey=localStorage.getItem('iai2_key')||'';
+  if(gemKey)document.getElementById('setup').style.display='none';
+  if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>synth.getVoices();
+  else synth.getVoices();
+  renderBank();
+  goScreen('voice');
+};
+</script>
+</body>
+</html>
